@@ -11,6 +11,20 @@
   <a class="hero-cta" routerLink="/loans">Compare loans →</a>
 </section>
 
+<!-- Guest invitation -->
+@if (!isLoggedIn()) {
+  <section class="guest-banner" aria-label="Create a free account">
+    <div>
+      <strong>You're browsing as a guest.</strong>
+      <span>Create a free account to compare loans, accounts and insurance side by side and check your credit score. You'll stay signed in on this device.</span>
+    </div>
+    <div class="guest-actions">
+      <a class="guest-btn primary" routerLink="/signup">Sign up free</a>
+      <a class="guest-btn" routerLink="/login">Log in</a>
+    </div>
+  </section>
+}
+
 <!-- Load / error status -->
 @if (error()) {
   <div class="notice notice-error" role="alert">
@@ -29,7 +43,11 @@
     </div>
     <span class="kpi-label">Credit Score</span>
     <span class="kpi-value">{{ creditScore() ?? '—' }}</span>
-    <span class="kpi-sub up">{{ scoreStanding() }}</span>
+    @if (isLoggedIn()) {
+      <span class="kpi-sub up">{{ scoreStanding() }}</span>
+    } @else {
+      <a class="kpi-sub up" routerLink="/signup" [queryParams]="{ returnUrl: '/credit-score' }">Sign up to check</a>
+    }
   </div>
 
   <div class="kpi">
@@ -55,8 +73,8 @@
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
     </div>
     <span class="kpi-label">Your Activity</span>
-    <span class="kpi-value">{{ activityCount() }}</span>
-    <span class="kpi-sub">actions in the last 30 days</span>
+    <span class="kpi-value">{{ isLoggedIn() ? activityCount() : '—' }}</span>
+    <span class="kpi-sub">{{ isLoggedIn() ? 'actions in the last 30 days' : 'Sign in to track your activity' }}</span>
   </div>
 </section>
 <section class="popular-section">
@@ -117,9 +135,15 @@
         <text x="65" y="62" text-anchor="middle" class="ring-num">{{ creditScore() ?? '—' }}</text>
         <text x="65" y="80" text-anchor="middle" class="ring-lbl">{{ scoreRating() }}</text>
       </svg>
-      <a class="link center" routerLink="/credit-score">
-        {{ creditScore() === null ? 'Check your score →' : 'See breakdown →' }}
-      </a>
+      @if (isLoggedIn()) {
+        <a class="link center" routerLink="/credit-score">
+          {{ creditScore() === null ? 'Check your score →' : 'See breakdown →' }}
+        </a>
+      } @else {
+        <a class="link center" routerLink="/signup" [queryParams]="{ returnUrl: '/credit-score' }">
+          Create a free account to check your score →
+        </a>
+      }
     </div>
 
     <div class="card best-card">
@@ -161,7 +185,14 @@
           <span class="act-when">{{ a.when }}</span>
         </li>
       } @empty {
-        <li class="empty-note">No activity yet. Compare loans or check your score to get started.</li>
+        @if (isLoggedIn()) {
+          <li class="empty-note">No activity yet. Compare loans or check your score to get started.</li>
+        } @else {
+          <li class="empty-note">
+            <a class="link" routerLink="/login">Log in</a> or <a class="link" routerLink="/signup">sign up</a>
+            to keep track of what you compare.
+          </li>
+        }
       }
     </ul>
   </div>

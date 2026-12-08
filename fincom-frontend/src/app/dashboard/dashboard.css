@@ -565,3 +565,52 @@
   font-size: 0.9rem;
   list-style: none;
 }
+.guest-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--brand) 25%, transparent);
+  border-radius: 16px;
+  background: var(--brand-light);
+}
+
+.guest-banner > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 62ch;
+}
+
+.guest-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.guest-btn {
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--brand);
+  color: var(--brand-dark);
+  background: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.guest-btn.primary {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #fff;
+}
+
+.guest-btn:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+a.kpi-sub {
+  text-decoration: none;
+}

@@ -1,8 +1,9 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { Auth } from './auth';
+import { safeReturnUrl } from './auth.guard';
 import { AuthLayout } from './auth-ui/auth-layout';
 import { PasswordField } from './auth-ui/password-field';
 
@@ -14,10 +15,15 @@ import { PasswordField } from './auth-ui/password-field';
 export class LoginPage {
   private readonly router = inject(Router);
   private readonly auth = inject(Auth);
+  private readonly route = inject(ActivatedRoute);
+
+  readonly returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
+
+  readonly returnParams = this.returnUrl === '/dashboard' ? {} : { returnUrl: this.returnUrl };
 
   constructor() {
     if (this.auth.isLoggedIn()) {
-      this.router.navigate(['/dashboard']);
+      this.router.navigateByUrl(this.returnUrl);
     }
   }
 
@@ -38,7 +44,7 @@ export class LoginPage {
     this.loading.set(true);
     try {
       await this.auth.login(trimmedEmail, this.password);
-      this.router.navigate(['/dashboard']);
+      this.router.navigateByUrl(this.returnUrl);
     } catch (caught) {
       this.error.set(caught instanceof Error ? caught.message : 'Unable to sign you in right now.');
     } finally {

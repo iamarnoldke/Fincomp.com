@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
 import { Accounts } from './accounts';
 
@@ -9,6 +12,8 @@ describe('Accounts', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Accounts],
+      // Fake HTTP so the test never calls the real server (that made it slow and flaky).
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Accounts);

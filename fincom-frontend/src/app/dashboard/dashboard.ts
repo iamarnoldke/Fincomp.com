@@ -1,9 +1,10 @@
-import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { Component, PLATFORM_ID, effect, inject, untracked } from '@angular/core';
 import { CurrencyPipe, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DashboardViewModel } from './dashboard-view-model';
 import { BankLogo } from '../core/bank-logo';
 import { BouPanel } from './bou-panel';
+import { Auth } from '../auth';
 
 @Component({
   selector: 'app-dashboard',
@@ -12,9 +13,13 @@ import { BouPanel } from './bou-panel';
   styleUrl: './dashboard.css',
 
 })
-export class Dashboard implements OnInit {
+export class Dashboard {
   private readonly viewModel = inject(DashboardViewModel);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly auth = inject(Auth);
+
+  /** Guests see all the market data; personal panels invite them to sign up. */
+  readonly isLoggedIn = this.auth.isLoggedIn;
 
   readonly today = this.viewModel.today;
   readonly ratesUpdated = this.viewModel.ratesUpdated;
@@ -37,11 +42,13 @@ export class Dashboard implements OnInit {
   readonly hasData = this.viewModel.hasData;
   readonly error = this.viewModel.error;
 
-  ngOnInit(): void {
-
-    if (isPlatformBrowser(this.platformId)) {
-      this.viewModel.load();
-    }
+  constructor() {
+    effect(() => {
+      this.isLoggedIn();
+      if (isPlatformBrowser(this.platformId)) {
+        untracked(() => this.viewModel.load());
+      }
+    });
   }
 
   reload(): void {

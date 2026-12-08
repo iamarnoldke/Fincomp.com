@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import { Auth } from './auth';
@@ -16,6 +16,6 @@ export class WelcomePage {
   readonly isLoggedIn = this.auth.isLoggedIn;
 
   continueToApp(): void {
-    this.router.navigate([this.isLoggedIn() ? '/dashboard' : '/login']);
+    this.router.navigate(['/dashboard']);
   }
 }

@@ -28,5 +28,6 @@
     </button>
   </form>
 
-  <p class="auth-switch">New to Fincomp? <a routerLink="/signup">Create an account</a></p>
+  <p class="auth-switch">New to Fincomp? <a routerLink="/signup" [queryParams]="returnParams">Create an account</a></p>
+  <p class="auth-switch"><a routerLink="/dashboard">Continue as a guest</a></p>
 </app-auth-layout>

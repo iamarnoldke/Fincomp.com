@@ -14,7 +14,7 @@ describe('LoginPage', () => {
     }).compileComponents();
     const auth = TestBed.inject(Auth);
     const loginSpy = vi.spyOn(auth, 'login').mockImplementation(login as never);
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const fixture = TestBed.createComponent(LoginPage);
     fixture.detectChanges();
     return { fixture, page: fixture.componentInstance, el: fixture.nativeElement as HTMLElement, loginSpy, navigate };
@@ -41,7 +41,7 @@ describe('LoginPage', () => {
     page.password = 'pw123456';
     await page.submit();
     expect(loginSpy).toHaveBeenCalledWith('a@b.co', 'pw123456');
-    expect(navigate).toHaveBeenCalledWith(['/dashboard']);
+    expect(navigate).toHaveBeenCalledWith('/dashboard');
     expect(page.loading()).toBe(false);
   });
 

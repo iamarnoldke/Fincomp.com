@@ -48,6 +48,11 @@ export class AuthApiService {
       .pipe(catchError(this.handleError));
   }
 
+  /** Exchange a still-valid token for a fresh one (sliding session). */
+  refresh() {
+    return this.http.post<TokenResponse>(`${API_BASE_URL}/auth/refresh`, {});
+  }
+
   forgotPassword(payload: { email: string }) {
     return this.http
       .post<MessageResponse>(`${API_BASE_URL}/auth/forgot-password`, payload)

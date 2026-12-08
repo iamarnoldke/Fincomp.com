@@ -13,7 +13,7 @@ describe('SignupPage', () => {
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
     const register = vi.spyOn(TestBed.inject(Auth), 'registerAccount').mockResolvedValue({} as never);
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const fixture = TestBed.createComponent(SignupPage);
     fixture.detectChanges();
     return { page: fixture.componentInstance, el: fixture.nativeElement as HTMLElement, register, navigate };
@@ -41,6 +41,6 @@ describe('SignupPage', () => {
     page.password = 'longenough1';
     await page.submit();
     expect(register).toHaveBeenCalledWith('Amina Kato', 'a@b.co', 'longenough1');
-    expect(navigate).toHaveBeenCalledWith(['/dashboard']);
+    expect(navigate).toHaveBeenCalledWith('/dashboard');
   });
 });

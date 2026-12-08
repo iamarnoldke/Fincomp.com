@@ -53,7 +53,7 @@ async def _latest_update(db: AsyncSession) -> datetime | None:
     return max(stamps) if stamps else None
 
 
-async def build_dashboard_summary(db: AsyncSession, user: User) -> DashboardSummaryOut:
+async def build_dashboard_summary(db: AsyncSession, user: User | None) -> DashboardSummaryOut:
     now = datetime.now(timezone.utc)
 
     # ---- Loans (all active products) -----------------
@@ -126,40 +126,45 @@ async def build_dashboard_summary(db: AsyncSession, user: User) -> DashboardSumm
         for p in insurance_rows.scalars().all()
     ]
 
-    # ---- Counts ----------------------------------------------------------
+    # Counts 
     bank_count = await _count_active(db, Bank)
     loan_count = len(loans)
     account_count = await _count_active(db, AccountProduct)
     insurance_count = await _count_active(db, InsuranceProduct)
 
-    # ---- The signed-in user's own data -----------------------------------
-    score_row = await db.execute(
-        select(CreditScoreSnapshot.score)
-        .where(CreditScoreSnapshot.user_id == user.id)
-        .order_by(CreditScoreSnapshot.recorded_at.desc())
-        .limit(1)
-    )
-    credit_score = score_row.scalar_one_or_none()
+    #  The signed-in user's own data 
+    credit_score: int | None = None
+    recent_activity: list[ActivityOut] = []
+    activity_30d = 0
 
-    activity_rows = await db.execute(
-        select(UserActivityLog)
-        .where(UserActivityLog.user_id == user.id)
-        .order_by(UserActivityLog.occurred_at.desc())
-        .limit(ACTIVITY_LIMIT)
-    )
-    recent_activity = [
-        ActivityOut(kind=a.kind, description=a.description, occurred_at=a.occurred_at)
-        for a in activity_rows.scalars().all()
-    ]
-
-    activity_30d = (
-        await db.execute(
-            select(func.count()).where(
-                UserActivityLog.user_id == user.id,
-                UserActivityLog.occurred_at >= now - timedelta(days=30),
-            )
+    if user is not None:
+        score_row = await db.execute(
+            select(CreditScoreSnapshot.score)
+            .where(CreditScoreSnapshot.user_id == user.id)
+            .order_by(CreditScoreSnapshot.recorded_at.desc())
+            .limit(1)
         )
-    ).scalar_one()
+        credit_score = score_row.scalar_one_or_none()
+
+        activity_rows = await db.execute(
+            select(UserActivityLog)
+            .where(UserActivityLog.user_id == user.id)
+            .order_by(UserActivityLog.occurred_at.desc())
+            .limit(ACTIVITY_LIMIT)
+        )
+        recent_activity = [
+            ActivityOut(kind=a.kind, description=a.description, occurred_at=a.occurred_at)
+            for a in activity_rows.scalars().all()
+        ]
+
+        activity_30d = (
+            await db.execute(
+                select(func.count()).where(
+                    UserActivityLog.user_id == user.id,
+                    UserActivityLog.occurred_at >= now - timedelta(days=30),
+                )
+            )
+        ).scalar_one()
 
     return DashboardSummaryOut(
         generated_at=now,

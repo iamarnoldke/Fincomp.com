@@ -5,7 +5,11 @@
   brandText="Join to compare banks and keep track of what you look at."
 >
   <h1 class="auth-title">Create your account</h1>
-  <p class="auth-sub">It only takes a few details.</p>
+  @if (feature(); as f) {
+    <p class="auth-sub">Create a free account to {{ f }}. It only takes a few details, and you'll stay signed in on this device.</p>
+  } @else {
+    <p class="auth-sub">It only takes a few details, and you'll stay signed in on this device.</p>
+  }
 
   <form class="auth-form" (ngSubmit)="submit()" novalidate>
     <div class="auth-field">
@@ -33,5 +37,6 @@
     </button>
   </form>
 
-  <p class="auth-switch">Already have an account? <a routerLink="/login">Log in</a></p>
+  <p class="auth-switch">Already have an account? <a routerLink="/login" [queryParams]="returnParams">Log in</a></p>
+  <p class="auth-switch"><a routerLink="/dashboard">Back to the dashboard</a></p>
 </app-auth-layout>

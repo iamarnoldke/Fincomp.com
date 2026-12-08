@@ -18,11 +18,11 @@ export class Layout {
   readonly menuOpen =   signal(false);
 
   navItems = signal([
-    { label: 'Dashboard', path: '/dashboard' },
-    { label: 'Compare loans', path: '/compare' },
-    { label: 'Compare Accounts', path: '/accounts' },
-    { label: 'Credit score', path: '/credit-score' },
-    { label: 'Compare insurance', path: '/insurance' },
+    { label: 'Dashboard', path: '/dashboard', locked: false },
+    { label: 'Compare loans', path: '/compare', locked: true },
+    { label: 'Compare Accounts', path: '/accounts', locked: true },
+    { label: 'Credit score', path: '/credit-score', locked: true },
+    { label: 'Compare insurance', path: '/insurance', locked: true },
   ]);
   toggleMenu(): void {
     this.menuOpen.update((open) => !open);
@@ -48,6 +48,6 @@ export class Layout {
   logout() {
     this.closeMenu();
     this.auth.logout();
-    this.router.navigate(['/login']);
+    this.router.navigate(['/dashboard']);
   }
 }

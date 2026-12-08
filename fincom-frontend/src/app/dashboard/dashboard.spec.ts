@@ -37,6 +37,7 @@ describe('Dashboard', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [Dashboard],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
@@ -84,7 +85,18 @@ describe('Dashboard', () => {
     http.expectOne(`${API_BASE_URL}/dashboard/summary`).flush({ detail: 'Invalid or expired token' }, { status: 401, statusText: 'Unauthorized' });
     await fixture.whenStable();
 
-    expect(fixture.componentInstance.error()).toContain('session has expired');
+    expect(fixture.componentInstance.error()).toContain('session has ended');
+  });
+
+  it('is open to guests and invites them to sign up', async () => {
+    http.expectOne(`${API_BASE_URL}/dashboard/summary`).flush({ ...SUMMARY, credit_score: null, recent_activity: [] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.querySelector('.guest-banner')?.textContent).toContain('browsing as a guest');
+    expect(page.textContent).toContain('KCB Bank Uganda');
+    expect(page.textContent).toContain('Create a free account to check your score');
   });
 });
 

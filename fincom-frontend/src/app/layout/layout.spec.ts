@@ -53,8 +53,12 @@ describe('Layout', () => {
   });
 
   it('lists every page in the menu', () => {
-    const labels = Array.from(menu().querySelectorAll('.nav-item')).map((a) => a.textContent?.trim());
+    const items = Array.from(menu().querySelectorAll('.nav-item'));
+    const labels = items.map((a) => a.textContent?.replace('(free account needed)', '').trim());
     expect(labels).toEqual(['Dashboard', 'Compare loans', 'Compare Accounts', 'Credit score', 'Compare insurance']);
+    // Guests can see the dashboard freely; the other tools are marked as needing an account.
+    const locked = items.map((a) => a.textContent?.includes('free account needed'));
+    expect(locked).toEqual([false, true, true, true, true]);
   });
 
   it('closes after choosing a page', () => {

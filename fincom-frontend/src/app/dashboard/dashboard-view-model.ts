@@ -39,7 +39,7 @@ export class DashboardViewModel {
       error: (caught) => {
         const message =
           caught instanceof HttpErrorResponse && caught.status === 401
-            ? 'Your session has expired. Please log out and log in again.'
+                        ? 'Your session has ended. Please log in again.'
             : this.errorHandler.handle(caught, 'Unable to load live dashboard data.').message;
         this.error.set(message);
         this.loading.set(false);
